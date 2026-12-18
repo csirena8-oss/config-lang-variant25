@@ -5,6 +5,7 @@ import sys
 
 import yaml
 from lark import Lark, Transformer, UnexpectedInput
+from lark.exceptions import VisitError
 
 EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
@@ -41,12 +42,17 @@ class ConfigTransformer(Transformer):
         return int(str(items[0]), BINARY_BASE)
 
     def string(self, items):
-        """Extracts string content."""
-        return str(items[0])
+        """Extracts string content from q(...)."""
+        raw = str(items[0])
+        return raw[2:-1]
 
     def array(self, items):
         """Returns a list of evaluated values."""
         return list(items)
+
+    def expression(self, items):
+        """Extracts evaluated expression value."""
+        return items[0]
 
     def add(self, items):
         """Evaluates addition."""
@@ -65,7 +71,7 @@ class ConfigTransformer(Transformer):
 
     def print_func(self, items):
         """Prints the evaluated argument to stderr and returns it."""
-        val = items[0]
+        val = items[-1]
         print(val, file=sys.stderr)
         return val
 
@@ -101,8 +107,9 @@ def main():
     except UnexpectedInput as e:
         print(f"Syntax error: {e}", file=sys.stderr)
         sys.exit(EXIT_FAILURE)
-    except ValueError as e:
-        print(f"Semantic error: {e}", file=sys.stderr)
+    except VisitError as e:
+        orig = e.orig_exc
+        print(f"Semantic error: {orig}", file=sys.stderr)
         sys.exit(EXIT_FAILURE)
 
 
