@@ -3,7 +3,7 @@ start: statement*
 constant_def: "(" "def" NAME value ")"
 ?value: number | string | array | expression
 number: BINARY_NUMBER
-string: "q(" STRING_CONTENT ")"
+string: STRING
 array: "[" [value (";" value)*] "]"
 expression: "#{" expr "}"
 
@@ -12,14 +12,15 @@ expression: "#{" expr "}"
      | expr "-" term -> sub
 
 ?term: atom
-     | "print(" expr ")" -> print_func
+     | PRINT "(" expr ")" -> print_func
 
 ?atom: NAME -> var
      | number
 
 NAME: /[a-zA-Z][_a-zA-Z0-9]*/
 BINARY_NUMBER: /0[bB][01]+/
-STRING_CONTENT: /[^)]*/
+STRING: /q\([^)]*\)/
+PRINT.10: "print"
 
 %import common.WS
 %ignore WS
