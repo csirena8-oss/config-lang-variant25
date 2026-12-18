@@ -1,0 +1,6 @@
+(def port 0b101011000)
+[
+    q(server_ip);
+    #{port + 0b1};
+    [ q(localhost); q(remote) ]
+]

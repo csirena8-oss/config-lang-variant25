@@ -1,0 +1,7 @@
+(def zero 0b0)
+(def one 0b1)
+[
+    q(equation);
+    #{one - zero};
+    #{print(one) + one}
+]
