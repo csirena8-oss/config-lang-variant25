@@ -1,6 +1,7 @@
 """Tests for the config language transformer."""
 import pytest
 from lark import Lark
+from lark.exceptions import VisitError
 from src.main import ConfigTransformer, GRAMMAR
 
 
@@ -67,8 +68,9 @@ def test_print_func(parser, transformer, capsys):
 def test_undefined_variable(parser, transformer):
     """Tests error on undefined variable."""
     tree = parser.parse("#{unknown + 0b1}")
-    with pytest.raises(ValueError, match="Undefined variable"):
+    with pytest.raises(VisitError) as exc_info:
         transformer.transform(tree)
+    assert "Undefined variable" in str(exc_info.value.orig_exc)
 
 
 def test_syntax_error(parser):
